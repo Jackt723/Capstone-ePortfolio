@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alex Chen — Engineering ePortfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a18;
+    --ink-soft: #4a4a45;
+    --ink-muted: #8a8a82;
+    --paper: #f5f2eb;
+    --paper-warm: #ede9df;
+    --accent: #b85c30;
+    --accent-light: #e8d5c8;
+    --accent-dark: #7a3a1a;
+    --green: #3b6d11;
+    --green-light: #eaf3de;
+    --border: rgba(26,26,24,0.12);
+    --font-display: 'Playfair Display', Georgia, serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 16px;
+    font-weight: 300;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: var(--paper);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: -0.01em;
+  }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a {
+    font-size: 13px; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--ink-soft); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+
+  /* PAGE WRAPPER */
+  .page { display: none; padding-top: 60px; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ============ ABOUT PAGE ============ */
+  .about-hero {
+    display: grid; grid-template-columns: 1fr 1fr; min-height: calc(100vh - 60px);
+  }
+  .about-hero-left {
+    padding: 5rem 4rem 5rem 5rem;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+  .about-hero-right {
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: var(--paper-warm);
+    padding: 3rem;
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 1.5rem;
+  }
+  h1.hero-name {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5vw, 5rem);
+    font-weight: 700; line-height: 1.05;
+    letter-spacing: -0.02em; margin-bottom: 1rem;
+  }
+  h1.hero-name span { color: var(--accent); }
+  .hero-title {
+    font-size: 16px; color: var(--ink-soft); margin-bottom: 2.5rem;
+    font-weight: 400; letter-spacing: 0.01em;
+  }
+  .hero-bio {
+    font-size: 15px; color: var(--ink-soft); line-height: 1.8;
+    max-width: 500px; margin-bottom: 3rem;
+  }
+  .btn-group { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 24px; border-radius: 2px;
+    font-family: var(--font-body); font-size: 13px; font-weight: 500;
+    letter-spacing: 0.05em; text-transform: uppercase; cursor: pointer;
+    text-decoration: none; transition: all 0.2s; border: 1px solid;
+  }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
+  .btn-outline { background: transparent; color: var(--ink); border-color: var(--border); }
+  .btn-outline:hover { border-color: var(--ink); }
+
+  /* Photo placeholder */
+  .photo-frame {
+    width: 280px; height: 340px;
+    border: 1px solid var(--border);
+    background: var(--paper);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 12px; position: relative; overflow: hidden;
+  }
+  .photo-frame::before {
+    content: ''; position: absolute;
+    top: 12px; left: 12px; right: -12px; bottom: -12px;
+    border: 1px solid var(--accent-light); z-index: -1;
+  }
+  .photo-icon {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--accent-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-display); font-size: 28px; font-weight: 700;
+    color: var(--accent-dark);
+  }
+  .photo-label { font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono); }
+
+  /* Skills & Info section */
+  .about-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--border);
+  }
+  .about-cell {
+    padding: 3rem 3.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .about-cell:last-child { border-right: none; }
+  .cell-label {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--ink-muted); margin-bottom: 1.5rem;
+  }
+  .skill-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .skill-list li {
+    font-size: 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .skill-list li::before {
+    content: ''; display: inline-block;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+  }
+  .contact-list { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .contact-list li { font-size: 14px; }
+  .contact-list a { color: var(--accent); text-decoration: none; }
+  .contact-list a:hover { text-decoration: underline; }
+  .interest-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-size: 12px; font-weight: 400; padding: 4px 12px;
+    background: var(--accent-light); color: var(--accent-dark);
+    border-radius: 100px; font-family: var(--font-mono); letter-spacing: 0.04em;
+  }
+
+  /* ============ PROJECT PAGE ============ */
+  .project-header {
+    padding: 5rem 5rem 3rem;
+    border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 2rem;
+  }
+  .project-kicker {
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 1rem;
+  }
+  h1.project-title {
+    font-family: var(--font-display); font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+  }
+  .project-meta {
+    display: flex; flex-direction: column; gap: 8px; text-align: right;
+    font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+  }
+  .project-meta strong { color: var(--ink); font-weight: 500; }
+
+  /* Narrative intro */
+  .project-intro {
+    display: grid; grid-template-columns: 1fr 2fr; gap: 4rem;
+    padding: 4rem 5rem; border-bottom: 1px solid var(--border);
+  }
+  .project-intro-sidebar h3 {
+    font-family: var(--font-display); font-size: 22px; margin-bottom: 1rem;
+  }
+  .project-intro-sidebar p { font-size: 14px; color: var(--ink-soft); line-height: 1.8; }
+  .project-summary-box {
+    background: var(--paper-warm); padding: 2.5rem;
+    border-left: 3px solid var(--accent);
+  }
+  .summary-label {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 1.5rem;
+  }
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; }
+  .summary-item {}
+  .summary-number {
+    font-family: var(--font-display); font-size: 36px; font-weight: 700;
+    color: var(--accent); line-height: 1;
+  }
+  .summary-desc { font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+  /* Process timeline */
+  .section-block {
+    padding: 4rem 5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-header {
+    display: flex; align-items: baseline; gap: 1rem; margin-bottom: 3rem;
+  }
+  .section-number {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    letter-spacing: 0.1em; min-width: 2rem;
+  }
+  h2.section-title {
+    font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.01em;
+  }
+
+  /* Timeline */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: ''; position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 1px; background: var(--border);
+  }
+  .timeline-item { position: relative; padding-bottom: 3rem; padding-left: 2rem; }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute; left: -2rem; top: 5px; transform: translateX(-50%);
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+  .timeline-phase {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+  }
+  .timeline-item h3 { font-family: var(--font-display); font-size: 18px; margin-bottom: 8px; }
+  .timeline-item p { font-size: 14px; color: var(--ink-soft); line-height: 1.8; }
+
+  /* Visual placeholder blocks */
+  .visual-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
+  }
+  .visual-placeholder {
+    background: var(--paper-warm); border: 1px dashed var(--border);
+    aspect-ratio: 4/3; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+  }
+  .visual-placeholder .vp-icon {
+    font-size: 24px; opacity: 0.3;
+  }
+  .visual-placeholder .vp-label {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--ink-muted); text-align: center;
+    padding: 0 1rem;
+  }
+  figcaption {
+    font-size: 12px; color: var(--ink-muted); font-style: italic;
+    margin-top: 8px; text-align: center; font-family: var(--font-mono);
+  }
+  figure { margin: 0; }
+
+  /* Two-col content */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; align-items: start; }
+
+  /* For engineers box */
+  .engineer-box {
+    background: var(--ink); color: #f5f2eb;
+    padding: 2.5rem; border-radius: 0;
+  }
+  .engineer-box .eyebrow { color: #b85c30; }
+  .engineer-box h3 { font-family: var(--font-display); font-size: 20px; margin-bottom: 1rem; color: #f5f2eb; }
+  .engineer-box p { font-size: 14px; color: rgba(245,242,235,0.7); line-height: 1.8; }
+  .spec-list { list-style: none; margin-top: 1rem; display: flex; flex-direction: column; gap: 8px; }
+  .spec-list li {
+    font-family: var(--font-mono); font-size: 12px; color: #b85c30;
+    display: flex; gap: 10px;
+  }
+  .spec-list li span { color: rgba(245,242,235,0.8); }
+
+  /* Outcomes */
+  .outcomes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+  .outcome-card {
+    padding: 1.5rem; border: 1px solid var(--border); background: var(--paper);
+  }
+  .outcome-card h4 { font-size: 15px; font-weight: 500; margin-bottom: 8px; }
+  .outcome-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.7; }
+
+  /* ============ REFLECTION PAGE ============ */
+  .reflection-hero {
+    padding: 5rem 5rem 4rem;
+    border-bottom: 1px solid var(--border);
+    max-width: 800px;
+  }
+  .reflection-body {
+    display: grid; grid-template-columns: 200px 1fr; min-height: 60vh;
+  }
+  .reflection-sidebar {
+    border-right: 1px solid var(--border);
+    padding: 3rem 2rem 3rem 3rem;
+    position: sticky; top: 60px; height: fit-content;
+  }
+  .reflection-nav { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .reflection-nav li a {
+    font-size: 12px; font-family: var(--font-mono); letter-spacing: 0.05em;
+    color: var(--ink-muted); text-decoration: none; transition: color 0.2s;
+    display: block; padding: 4px 0;
+  }
+  .reflection-nav li a:hover { color: var(--accent); }
+  .reflection-content { padding: 3rem 5rem 5rem 4rem; }
+  .reflection-content h2 {
+    font-family: var(--font-display); font-size: 26px; font-weight: 700;
+    margin-bottom: 1rem; letter-spacing: -0.01em;
+  }
+  .reflection-content p {
+    font-size: 15px; color: var(--ink-soft); line-height: 1.9;
+    margin-bottom: 2rem; max-width: 640px;
+  }
+  .reflection-section {
+    padding-top: 2.5rem; margin-top: 2.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .reflection-section:first-child { padding-top: 0; margin-top: 0; border-top: none; }
+  .reflection-q {
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  blockquote.pull-quote {
+    font-family: var(--font-display); font-size: 22px; font-weight: 400;
+    color: var(--ink); font-style: italic; line-height: 1.5;
+    border-left: 3px solid var(--accent); padding-left: 1.5rem;
+    margin: 2rem 0;
+  }
+  .word-count {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);
+    margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border);
+  }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--ink-muted); font-family: var(--font-mono);
+  }
+
+  @media (max-width: 768px) {
+    .about-hero { grid-template-columns: 1fr; }
+    .about-hero-right { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .about-cell { border-right: none; border-bottom: 1px solid var(--border); }
+    .project-header { grid-template-columns: 1fr; }
+    .project-intro { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+    .visual-grid { grid-template-columns: 1fr; }
+    .outcomes-grid { grid-template-columns: 1fr; }
+    .reflection-body { grid-template-columns: 1fr; }
+    .reflection-sidebar { display: none; }
+    .about-hero-left, .project-header, .project-intro, .section-block, .reflection-hero, .reflection-content { padding-left: 2rem; padding-right: 2rem; }
+    nav { padding: 0 1.5rem; }
+    footer { flex-direction: column; gap: 8px; text-align: center; padding: 1.5rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#" onclick="showPage('about')">Alex Chen</a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="showPage('about')" id="nav-about" class="active">About</a></li>
+    <li><a href="#" onclick="showPage('project')" id="nav-project">Project</a></li>
+    <li><a href="#" onclick="showPage('reflection')" id="nav-reflection">Reflection</a></li>
+  </ul>
+</nav>
+
+<!-- ============ ABOUT PAGE ============ -->
+<div class="page active" id="page-about">
+  <div class="about-hero">
+    <div class="about-hero-left">
+      <p class="eyebrow">Capstone ePortfolio · 2025</p>
+      <h1 class="hero-name">Alex<br><span>Chen.</span></h1>
+      <p class="hero-title">Mechanical Engineering · [University Name]</p>
+      <p class="hero-bio">
+        A fourth-year mechanical engineering student with a passion for sustainable design and human-centred problem solving. I thrive at the intersection of creative thinking and technical rigour, driven by a belief that engineering can meaningfully improve people's lives and the health of our planet.
+      </p>
+      <div class="btn-group">
+        <a class="btn btn-primary" href="#" onclick="showPage('project')">View Project →</a>
+        <a class="btn btn-outline" href="mailto:alex.chen@university.edu">Get in Touch</a>
+      </div>
+    </div>
+    <div class="about-hero-right">
+      <div class="photo-frame">
+        <div class="photo-icon">AC</div>
+        <p class="photo-label">[ Add your photo here ]</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-cell">
+      <p class="cell-label">Technical Skills</p>
+      <ul class="skill-list">
+        <li>SolidWorks / CAD Modelling</li>
+        <li>MATLAB & Simulink</li>
+        <li>FEA & Structural Analysis</li>
+        <li>Prototyping & Fabrication</li>
+        <li>Python & Data Analysis</li>
+        <li>Project Management</li>
+      </ul>
+    </div>
+    <div class="about-cell">
+      <p class="cell-label">Interests & Motivations</p>
+      <div class="interest-tags" style="margin-bottom:1.5rem">
+        <span class="tag">Sustainable Design</span>
+        <span class="tag">Robotics</span>
+        <span class="tag">Biomechanics</span>
+        <span class="tag">Open Source</span>
+        <span class="tag">Outdoor Recreation</span>
+      </div>
+      <p style="font-size:14px;color:var(--ink-soft);line-height:1.8;">
+        Outside of engineering, I enjoy hiking in the Okanagan backcountry, building custom keyboards, and volunteering with youth STEM programs in my community.
+      </p>
+    </div>
+    <div class="about-cell">
+      <p class="cell-label">Contact & Links</p>
+      <ul class="contact-list">
+        <li>📧 <a href="mailto:alex.chen@university.edu">alex.chen@university.edu</a></li>
+        <li>🔗 <a href="#">linkedin.com/in/alexchen</a></li>
+        <li>💻 <a href="#">github.com/alexchen-eng</a></li>
+        <li>📍 Kelowna, BC, Canada</li>
+        <li style="margin-top:1rem;font-size:13px;color:var(--ink-muted);">
+          Open to co-op and graduate opportunities in sustainable engineering.
+        </li>
+      </ul>
+    </div>
+  </div>
+  <footer>
+    <span>Alex Chen · Mechanical Engineering ePortfolio</span>
+    <span>Built for Capstone · 2025</span>
+  </footer>
+</div>
+
+<!-- ============ PROJECT PAGE ============ -->
+<div class="page" id="page-project">
+  <div class="project-header">
+    <div>
+      <p class="project-kicker">Capstone Project Entry</p>
+      <h1 class="project-title">[ Your Project Title Here ]</h1>
+      <p style="margin-top:1rem;font-size:15px;color:var(--ink-soft);max-width:600px;">
+        A brief one-sentence tagline describing what your project does and who it helps.
+      </p>
+    </div>
+    <div class="project-meta">
+      <div><strong>Team</strong><br>4 Members</div>
+      <div><strong>Duration</strong><br>Sept – Apr 2025</div>
+      <div><strong>Discipline</strong><br>Mechanical Eng.</div>
+    </div>
+  </div>
+
+  <!-- Narrative Summary -->
+  <div class="project-intro">
+    <div class="project-intro-sidebar">
+      <h3>The Story</h3>
+      <p>
+        A concise narrative written for any reader — technical or not. Explain what you did, why it mattered, and how you approached it. Keep it to 3–4 sentences.
+      </p>
+      <p style="margin-top:1rem;">
+        Describe the problem your client or community faced. What gap did your project fill? What was at stake?
+      </p>
+    </div>
+    <div class="project-summary-box">
+      <p class="summary-label">Project at a Glance</p>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <div class="summary-number">3×</div>
+          <div class="summary-desc">Performance improvement over baseline</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-number">12</div>
+          <div class="summary-desc">Iterations completed over design cycle</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-number">40%</div>
+          <div class="summary-desc">Reduction in material cost from initial concept</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Design Process Timeline -->
+  <div class="section-block">
+    <div class="section-header">
+      <span class="section-number">01</span>
+      <h2 class="section-title">Design Process & Evolution</h2>
+    </div>
+    <div class="two-col">
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <p class="timeline-phase">Phase 1 · Discover</p>
+          <h3>Problem Definition & Research</h3>
+          <p>Describe how you identified and scoped the problem. What stakeholder interviews, literature reviews, or needs-analysis activities did you conduct? What constraints did you uncover?</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <p class="timeline-phase">Phase 2 · Ideate</p>
+          <h3>Concept Generation</h3>
+          <p>Explain your ideation process — brainstorming, morphological charts, or concept screening. How many concepts did you generate? What criteria drove your selection?</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <p class="timeline-phase">Phase 3 · Prototype</p>
+          <h3>Build & Test Iterations</h3>
+          <p>Describe your prototyping journey. What failed? What succeeded? How did each iteration inform the next? This is where the real learning happens — don't skip it.</p>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <p class="timeline-phase">Phase 4 · Deliver</p>
+          <h3>Final Solution</h3>
+          <p>Describe the final validated design. How does it meet the original requirements? What would you do differently with more time or resources?</p>
+        </div>
+      </div>
+
+      <!-- Media column -->
+      <div>
+        <div class="visual-grid" style="grid-template-columns:1fr 1fr;gap:1rem;">
+          <figure>
+            <div class="visual-placeholder">
+              <div class="vp-icon">✏️</div>
+              <div class="vp-label">Low-fidelity sketch / concept map</div>
+            </div>
+            <figcaption>Fig. 1 — Early concept sketch, [Month Year]</figcaption>
+          </figure>
+          <figure>
+            <div class="visual-placeholder">
+              <div class="vp-icon">🔧</div>
+              <div class="vp-label">Prototype v1 photo</div>
+            </div>
+            <figcaption>Fig. 2 — First physical prototype</figcaption>
+          </figure>
+          <figure>
+            <div class="visual-placeholder">
+              <div class="vp-icon">📊</div>
+              <div class="vp-label">Test data / graph</div>
+            </div>
+            <figcaption>Fig. 3 — Performance test results</figcaption>
+          </figure>
+          <figure>
+            <div class="visual-placeholder">
+              <div class="vp-icon">🏁</div>
+              <div class="vp-label">Final prototype photo</div>
+            </div>
+            <figcaption>Fig. 4 — Final validated prototype</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Engineering perspective -->
+  <div class="section-block">
+    <div class="section-header">
+      <span class="section-number">02</span>
+      <h2 class="section-title">Engineering Perspective</h2>
+    </div>
+    <div class="two-col">
+      <div>
+        <p style="font-size:14px;color:var(--ink-soft);line-height:1.8;margin-bottom:1.5rem;">
+          This section is for your non-engineering readers. Explain the core problem and solution in plain language — what does it do, and why does it matter to the average person?
+        </p>
+        <p style="font-size:14px;color:var(--ink-soft);line-height:1.8;">
+          Use an analogy if helpful. Avoid jargon. Focus on the human impact: who benefits, and how does their life or work improve because of what you built?
+        </p>
+      </div>
+      <div class="engineer-box">
+        <p class="eyebrow">For the Technical Reader</p>
+        <h3>Specifications & Methods</h3>
+        <p>Key technical parameters, methodologies, and standards applied in this project.</p>
+        <ul class="spec-list">
+          <li>LOAD CAPACITY: <span>[ e.g. 500 N continuous, 800 N peak ]</span></li>
+          <li>MATERIAL: <span>[ e.g. 6061-T6 Aluminium, FDM PLA ]</span></li>
+          <li>FACTOR OF SAFETY: <span>[ e.g. 2.5 per ASME standard ]</span></li>
+          <li>METHOD: <span>[ e.g. FEA via ANSYS Mechanical ]</span></li>
+          <li>STANDARD: <span>[ e.g. CSA / ISO / ASTM reference ]</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Media gallery -->
+  <div class="section-block">
+    <div class="section-header">
+      <span class="section-number">03</span>
+      <h2 class="section-title">Prototype Journey</h2>
+    </div>
+    <div class="visual-grid">
+      <figure>
+        <div class="visual-placeholder" style="aspect-ratio:16/9;">
+          <div class="vp-icon">🎬</div>
+          <div class="vp-label">Demo video or GIF embed</div>
+        </div>
+        <figcaption>Fig. 5 — Live demonstration of [feature/function]</figcaption>
+      </figure>
+      <figure>
+        <div class="visual-placeholder" style="aspect-ratio:16/9;">
+          <div class="vp-icon">📐</div>
+          <div class="vp-label">CAD render or exploded view</div>
+        </div>
+        <figcaption>Fig. 6 — Exploded CAD view showing assembly</figcaption>
+      </figure>
+      <figure>
+        <div class="visual-placeholder" style="aspect-ratio:16/9;">
+          <div class="vp-icon">📈</div>
+          <div class="vp-label">Comparison chart / iteration graph</div>
+        </div>
+        <figcaption>Fig. 7 — Iteration performance comparison</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <!-- Outcomes -->
+  <div class="section-block">
+    <div class="section-header">
+      <span class="section-number">04</span>
+      <h2 class="section-title">Outcomes & Learnings</h2>
+    </div>
+    <div class="outcomes-grid">
+      <div class="outcome-card">
+        <h4>What We Achieved</h4>
+        <p>Summarize the measurable results — did your design meet the specs? What was validated, and what evidence do you have?</p>
+      </div>
+      <div class="outcome-card">
+        <h4>What We Would Do Differently</h4>
+        <p>Honest reflection: what were the biggest challenges? What decisions would you revisit, and how would future iterations improve?</p>
+      </div>
+      <div class="outcome-card">
+        <h4>Broader Impact</h4>
+        <p>How does this project connect to larger engineering responsibilities — environmental, social, or economic? Who else could benefit?</p>
+      </div>
+      <div class="outcome-card">
+        <h4>Future Work</h4>
+        <p>What's the next step? If this project continued, what would phase two look like? Are there commercialization or deployment opportunities?</p>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;">
+      <a class="btn btn-outline" href="#">View GitHub Repo →</a>
+      <a class="btn btn-outline" href="#">Download Final Report →</a>
+    </div>
+  </div>
+  <footer>
+    <span>Alex Chen · Capstone Project Entry</span>
+    <span>Mechanical Engineering · 2025</span>
+  </footer>
+</div>
+
+<!-- ============ REFLECTION PAGE ============ -->
+<div class="page" id="page-reflection">
+  <div class="reflection-hero">
+    <p class="eyebrow">Personal Reflection</p>
+    <h1 style="font-family:var(--font-display);font-size:clamp(2rem,4vw,3rem);font-weight:700;line-height:1.1;letter-spacing:-0.02em;margin-bottom:1rem;">
+      Growth, Learning,<br>and What Comes Next
+    </h1>
+    <p style="font-size:15px;color:var(--ink-soft);max-width:580px;">
+      A personal reflection on my engineering education, capstone experience, and the kind of engineer I am becoming.
+    </p>
+  </div>
+
+  <div class="reflection-body">
+    <aside class="reflection-sidebar">
+      <p class="cell-label">Sections</p>
+      <ul class="reflection-nav">
+        <li><a href="#">Design Process</a></li>
+        <li><a href="#">Engineering Attributes</a></li>
+        <li><a href="#">Professional Role</a></li>
+        <li><a href="#">Strengths & Growth</a></li>
+      </ul>
+    </aside>
+    <div class="reflection-content">
+
+      <div class="reflection-section">
+        <p class="reflection-q">Question 1 · Design Process</p>
+        <h2>What did I learn about the design process?</h2>
+        <p>
+          Going into this course, I thought the design process was linear — define the problem, generate ideas, build a solution. What I discovered is that it is anything but. Every prototype revealed a gap in my assumptions, every test sent me back to the drawing board with better questions than before. I learned that failure is not a detour from the process; it is the process.
+        </p>
+        <blockquote class="pull-quote">
+          "The most valuable thing I built this year was not a prototype — it was the habit of asking 'why?' before asking 'how?'"
+        </blockquote>
+        <p>
+          [ Continue your reflection here. Add your own authentic voice — what specific moment or setback changed how you think about design? What surprised you most? ]
+        </p>
+      </div>
+
+      <div class="reflection-section">
+        <p class="reflection-q">Question 2 · Engineering Attributes</p>
+        <h2>What are the most important attributes of an engineer?</h2>
+        <p>
+          This course showed me that technical skill, while essential, is only one dimension of effective engineering. The engineers I admire most are those who listen first — to clients, to communities, to the environment — before reaching for a solution. Empathy, intellectual humility, and the courage to say "I don't know, but I'll find out" have proven to be as important as any equation I've learned.
+        </p>
+        <p>
+          [ Expand here with your own perspective. Reference a specific experience from your capstone or another course that shaped this belief. ]
+        </p>
+      </div>
+
+      <div class="reflection-section">
+        <p class="reflection-q">Question 3 · Professional Responsibility</p>
+        <h2>My understanding of the professional engineer's role in society</h2>
+        <p>
+          Working on a project with real stakeholders — not just a professor — fundamentally shifted how I see my professional responsibility. Engineers don't just solve puzzles; we make decisions that affect real people, real communities, and real ecosystems. That weight is clarifying. It made every design choice feel more serious, and more meaningful.
+        </p>
+        <p>
+          [ Reflect on how your capstone or other coursework deepened your understanding of the PEng's obligations — to public safety, sustainability, and ethical practice. ]
+        </p>
+      </div>
+
+      <div class="reflection-section">
+        <p class="reflection-q">Question 4 · Strengths & Growth</p>
+        <h2>What I bring — and where I still need to grow</h2>
+        <p>
+          My greatest strength is an ability to synthesize information quickly across disciplines and communicate complex ideas clearly to diverse audiences. I'm also a resilient problem solver — I've learned to stay curious when things break rather than frustrated. Where I need to grow is in trusting my teammates more deeply and delegating effectively, rather than defaulting to individual effort when collaboration would be more powerful.
+        </p>
+        <p>
+          To facilitate this growth, I plan to pursue leadership roles in community engineering projects, seek mentorship from practicing professional engineers, and continue developing my skills in systems thinking and lifecycle analysis.
+        </p>
+        <p>
+          [ Make this your own. What specific strengths have professors, peers, or co-op employers affirmed? What growth edges are you honest enough to name? ]
+        </p>
+        <div class="word-count">Approx. 320 words · target: 300 words</div>
+      </div>
+
+    </div>
+  </div>
+  <footer>
+    <span>Alex Chen · Personal Reflection</span>
+    <span>Mechanical Engineering · 2025</span>
+  </footer>
+</div>
+
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    document.getElementById('nav-' + id).classList.add('active');
+    window.scrollTo(0, 0);
+    return false;
+  }
+</script>
+</body>
+</html>
